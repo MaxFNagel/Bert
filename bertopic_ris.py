@@ -25,6 +25,7 @@ import hashlib
 import json
 import re
 import sys
+import textwrap
 from pathlib import Path
 
 import numpy as np
@@ -209,8 +210,16 @@ def save_visualisations(topic_model, docs, embeddings, df, out: Path, seed: int)
         except Exception as e:
             print(f"  skipped {name}: {e}")
 
-    attempt("barchart", lambda: topic_model.visualize_barchart(top_n_topics=min(n_topics, 16), n_words=8,
-                                                               custom_labels=True))
+    def barchart():
+        fig = topic_model.visualize_barchart(top_n_topics=min(n_topics, 40), n_words=8,
+                                             custom_labels=True, width=380, height=340)
+        # Wrap long subplot titles so they don't run into each other
+        for ann in fig.layout.annotations:
+            ann.text = "<br>".join(textwrap.wrap(ann.text, 30)[:2])
+            ann.font.size = 13
+        fig.update_layout(font=dict(size=13), margin=dict(t=110))
+        return fig
+    attempt("barchart", barchart)
     if n_topics >= 3:
         attempt("intertopic_distance", lambda: topic_model.visualize_topics(custom_labels=True))
         attempt("hierarchy", lambda: topic_model.visualize_hierarchy(custom_labels=True))
@@ -309,7 +318,7 @@ def main():
 
     # Human-readable labels from the KeyBERT representation
     keybert = topic_model.topic_aspects_.get("KeyBERT", {})
-    labels = {t: f"{t}: " + ", ".join(w for w, _ in words[:4] if w)
+    labels = {t: f"{t}: " + ", ".join(w for w, _ in words[:3] if w)
               for t, words in keybert.items()}
     if labels:
         topic_model.set_topic_labels(labels)
