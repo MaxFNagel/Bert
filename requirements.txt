@@ -1,0 +1,7 @@
+bertopic>=0.16
+sentence-transformers>=2.2
+rispy>=0.8
+pandas
+numpy
+# optional, only for --pos:
+# spacy  (then: python -m spacy download en_core_web_sm)
