@@ -1,7 +1,7 @@
 # Extra stop words for topic LABELS only (they do not affect the clustering).
 # These come from the search string and occur in nearly every record.
 # One or more words per line; lines starting with # are ignored.
-blockchain blockchains
+blockchain blockchains blockchain-based block
 education educational higher
 university universities institution institutions
 technology technologies
