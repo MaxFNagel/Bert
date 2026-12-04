@@ -118,7 +118,10 @@ FRONT_MATTER_RE = re.compile(
 PROCEEDINGS_RE = re.compile(
     r"(^\s*proceedings\b)"
     r"|(^\s*\d+(st|nd|rd|th)\b.*\b(conference|symposium|workshop|congress)\b)"
-    r"|(\b(conference|symposium|workshop|congress)\s*,?\s*[A-Z][A-Za-z\-]{1,15}\s*'?\d{2,4}\s*$)",
+    r"|(\b(conference|symposium|workshop|congress)\s*,?\s*[A-Z][A-Za-z\-]{1,15}\s*'?\d{2,4}\s*$)"
+    r"|(^\s*(an )?overview of the\b.*\b(conference|symposium|workshop|congress|meeting)\b)"
+    r"|(^\s*(a )?report on\b.*(\b(conference|symposium|workshop|congress|meeting)s?\b|\b(19|20)\d\d\s*$))"
+    r"|(^\s*(international|annual)\s+(conference|congress|symposium|workshop) on\b)",
     re.I,
 )
 
@@ -385,7 +388,9 @@ def save_visualisations(topic_model, docs, embeddings, df, out: Path, seed: int)
         mask = years.notna().to_numpy()
         tdocs = [d for d, m in zip(docs, mask) if m]
         stamps = years[mask].astype(int).tolist()
-        nr_bins = min(20, len(set(stamps)))
+        # One point per publication year. (Binning labels each bin by its left edge,
+        # which shifted every year by one; only bin when there are many years.)
+        nr_bins = 20 if len(set(stamps)) > 20 else None
 
         def _tot():
             tot = topic_model.topics_over_time(tdocs, stamps, nr_bins=nr_bins)
